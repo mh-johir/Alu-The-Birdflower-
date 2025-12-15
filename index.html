@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <title>একটা ছোট্ট গল্প…</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg1:#141b29; --bg2:#2b3560;
+      --card:rgba(255,255,255,0.08);
+      --accent:#ff6b94; --soft:#ffd6e0; --gold:#ffe5b4;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: "Georgia", serif; color:#fff;
+      background: radial-gradient(1200px 600px at 10% 10%, var(--bg2), var(--bg1));
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      padding:24px; overflow:hidden;
+    }
+    .card{
+      width:100%; max-width:520px; padding:28px 24px; border-radius:24px;
+      background: var(--card); backdrop-filter: blur(10px);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.35); text-align:center;
+      animation: fade 0.6s ease;
+    }
+    @keyframes fade{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
+
+    h1{margin:0 0 8px; font-size:28px; color:var(--soft)}
+    h2{margin:0 0 18px; font-size:18px; color:var(--gold); font-weight:normal}
+    p{margin:10px 0; line-height:1.8; font-size:16px}
+
+    .heart{font-size:28px; margin:14px 0; animation: beat 1.6s infinite}
+    @keyframes beat{0%,100%{transform:scale(1)} 50%{transform:scale(1.25)}}
+
+    .hint{
+      margin:14px 0 6px; font-size:14px; color:#cde0ff; opacity:0.9
+    }
+
+    .choices{
+      display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap;
+    }
+    button{
+      border:none; border-radius:28px; padding:10px 18px; cursor:pointer;
+      background:var(--accent); color:#fff; font-size:15px; transition:transform .15s, box-shadow .2s, background .2s;
+    }
+    button:hover{transform:translateY(-1px); box-shadow:0 8px 20px rgba(255,107,148,.35)}
+    .ghost{background:transparent; border:1px solid #ffffff44}
+    .tiny{font-size:13px; padding:8px 14px; opacity:.9}
+
+    .foot{margin-top:18px; font-size:13px; color:#ffffffa8}
+    .badge{display:inline-block; padding:6px 10px; border-radius:999px; background:#ffffff14; font-size:12px; margin-top:6px}
+
+    /* Toast */
+    .toast{
+      position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+      background:#0e1322; color:#eafffd; border:1px solid #ffffff22;
+      padding:10px 14px; border-radius:12px; font-size:14px; box-shadow:0 8px 24px rgba(0,0,0,.35);
+      opacity:0; pointer-events:none; transition:opacity .25s;
+    }
+    .toast.show{opacity:1}
+
+    /* Confetti dots */
+    .confetti{position:fixed; inset:0; pointer-events:none}
+    .dot{
+      position:absolute; width:8px; height:8px; border-radius:50%;
+      opacity:.9; animation: fall 2.4s ease forwards;
+    }
+    @keyframes fall{
+      0%{transform:translateY(-20px) scale(1)}
+      100%{transform:translateY(110vh) scale(1.1); opacity:.2}
+    }
+
+    /* Page swap */
+    .page{display:none}
+    .page.active{display:block}
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- Page 1: gentle opening -->
+    <div class="page active" id="p1">
+      <h1>Chapter One</h1>
+      <h2>একটা অচেনা পাতার গল্প</h2>
+      <p>
+        কখনও কখনও কারও সাথে কথা বলতে বলতে মনে হয়—<br>
+        এটা নতুন পরিচয় না, পুরনো কোন গল্পের হারানো লাইন।<br>
+        তোমার সাথে কথাগুলো ঠিক সেরকমই লাগে।
+      </p>
+      <div class="heart">🌸🕊️</div>
+      <p class="hint">ইঙ্গিতটা সূক্ষ্ম… গল্পটা সুন্দর।</p>
+      <div class="choices">
+        <button onclick="next()">Next →</button>
+        <button class="ghost tiny" onclick="toast('শুধু শুনতে থাকো…')">শুনি</button>
+      </div>
+      <div class="foot">একটা নরম অনুভূতির শুরু <span class="badge">soft start</span></div>
+    </div>
+
+    <!-- Page 2: indirect compliment -->
+    <div class="page" id="p2">
+      <h1>Chapter Two</h1>
+      <h2>যে কারণে তোমাকে আলাদা লাগে</h2>
+      <p>
+        তুমি আসলে একটা শান্ত রঙ—যেটা চারপাশ নরম করে দেয়।<br>
+        কথার মধ্যে কবিতা, নীরবতায় আরাম, উপস্থিতিতেই দিনটা ভাল হয়ে যায়।<br>
+        Alu The —Birdflower। 🙂
+      </p>
+      <div class="choices">
+        <button onclick="prev()">← Back</button>
+        <button onclick="next()">Next →</button>
+        <button class="ghost tiny" onclick="toast('ইশারা বুঝতে পারলে?')">ইশারা?</button>
+      </div>
+      <div class="foot">নামের ভেতরেই ছোট্ট স্বীকারোক্তি <span class="badge">subtle</span></div>
+    </div>
+
+    <!-- Page 3: the indirect proposal -->
+    <div class="page" id="p3">
+      <h1>Final Chapter</h1>
+      <h2>সোজা না, তবে স্পষ্ট</h2>
+      <p>
+        সরাসরি বলি না, কারণ অনুভূতি শব্দে আটকে যায়।<br>
+        তবু কথা এতটাই পরিষ্কার—<br><br>
+        তুমি থাকলে গল্পটা পূর্ণ হয়।<br>
+        <b>তুমি কি আমার সবচেয়ে সুন্দর গল্পটা—একসাথে লিখে যেতে চাও?</b>
+      </p>
+      <div class="choices">
+        <button onclick="prev()">← Back</button>
+        <button onclick="yes()">হ্যাঁ… গল্পটা লিখি ✨</button>
+        <button class="ghost" onclick="maybe()">হয়তো, ধীরে ধীরে</button>
+      </div>
+      <div class="foot">এটাই ইঙ্গিত—এটাই আমন্ত্রণ <span class="badge">gentle ask</span></div>
+    </div>
+
+    <!-- Page 4: response screens -->
+    <div class="page" id="p4">
+      <h1>🙂</h1>
+      <h2>ধীরে ধীরে চলি</h2>
+      <p>
+        সময় নিয়ে—নরমভাবে।<br>
+        চায়ের কাপ, ছোট্ট হাঁটা, আর একটু একটু করে কথা।<br>
+        তাড়াহুড়া নয়, শুধু পাশে থাকা।
+      </p>
+      <div class="choices">
+        <button onclick="prev()">← Back</button>
+        <button onclick="next()">Next →</button>
+      </div>
+      <div class="foot">পেসটাও আমাদের <span class="badge">slow & kind</span></div>
+    </div>
+
+    <div class="page" id="p5">
+      <h1>💖</h1>
+      <h2>তুমি হ্যাঁ বলেছো</h2>
+      <p>
+        বাকিটা সহজ হয়ে যায়।<br>
+        শুধু যত্ন, কথা, আর সত্যি থাকা।<br>
+        Welcome to our chapter.
+      </p>
+      <div class="choices">
+        <button onclick="prev()">← Back</button>
+        <button onclick="toast('একটা ছোট্ট শুরু—বড় গল্পের জন্য।')">Start</button>
+      </div>
+      <div class="foot">নতুন অধ্যায় শুরু <span class="badge">chapter 1</span></div>
+    </div>
+  </div>
+
+  <!-- toast -->
+  <div class="toast" id="toast">Message</div>
+  <!-- confetti layer -->
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    const pages = Array.from(document.querySelectorAll('.page'));
+    let i = 0;
+    function show(n){
+      pages.forEach(p=>p.classList.remove('active'));
+      pages[n].classList.add('active');
+    }
+    function next(){ if(i < pages.length-1){ i++; show(i); } }
+    function prev(){ if(i > 0){ i--; show(i); } }
+
+    function toast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'), 1800);
+    }
+
+    function confettiBurst(){
+      const layer = document.getElementById('confetti');
+      for(let k=0;k<50;k++){
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        const colors = ['#ff6b94','#ffd166','#06d6a0','#4cc9f0','#f72585'];
+        dot.style.background = colors[Math.floor(Math.random()*colors.length)];
+        dot.style.left = Math.random()*100 + 'vw';
+        dot.style.top = (-10 - Math.random()*30) + 'px';
+        dot.style.animationDuration = (1.8 + Math.random()*1.2) + 's';
+        dot.style.transform = `translateY(-20px) scale(${0.8 + Math.random()*0.8})`;
+        layer.appendChild(dot);
+        setTimeout(()=>dot.remove(), 2500);
+      }
+    }
+
+    function yes(){
+      toast('হ্যাঁ বলেছো—গল্পটা শুরু হলো 💌');
+      confettiBurst();
+      i = pages.findIndex(p => p.id === 'p5');
+      show(i);
+    }
+    function maybe(){
+      toast('ধীরে ধীরে—আমরা আছি।');
+      i = pages.findIndex(p => p.id === 'p4');
+      show(i);
+    }
+
+    // init
+    show(i);
+  </script>
+</body>
+</html>
